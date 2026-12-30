@@ -4,7 +4,7 @@ Layouts for the [Herdr](https://herdr.dev) app, one folder each. Each folder has
 
 | Layout | |
 | --- | --- |
-| [LCARS](lcars/RECIPE.md) | A Star Trek LCARS frame: an orange elbow and sidebar of spaces and crew, status-coloured tab pills, blocked agents pulse red. |
+| [LCARS](lcars/RECIPE.md) | A Star Trek LCARS frame: an orange elbow and sidebar of spaces and crew, status-coloured tab pills, blocked agents pulse red, and optionally each space's git ahead/behind. |
 | [Slate](slate/RECIPE.md) | A quiet, dense dark frame: a sidebar with the shown space pinned, cards for agents that need you with their question, spaces as colour chips with each agent's icon, agents in flight, text tabs with an underline, a task graph of the shown space on the right. |
 | [Board](board/RECIPE.md) | The xo crew as a board: a pinned Board tab, today's numbers, the next move, and NEEDS YOU / WORKING / READY TO LAND / DONE columns with Merge, Ship and Archive. Focus (F) shows the picked agent's live terminal beside it. |
 
@@ -14,4 +14,4 @@ To add one, ask your agent in Herdr to read `~/.config/herdr-app/AGENTS.md` ("La
 
 ## Licence
 
-MIT (see `LICENSE`), except the Antonio font files in `lcars/mods/lcars/fonts/` and their embedded copy in `shepherdr/plugins/lcars/fonts.ts`, which are under the SIL Open Font License 1.1 (`OFL.txt` beside them). The gear icon, and Slate's icons in `slate/mods/slate/` (except `spinner.svg` and `panel-right.svg`, drawn for it), are Lucide's (ISC licence, lucide.dev).
+MIT (see `LICENSE`), except the Antonio font files in `lcars/mods/lcars/fonts/` and their embedded copy in `shepherdr/plugins/lcars/fonts.ts`, which are under the SIL Open Font License 1.1 (`OFL.txt` beside them). LCARS's gear and arrow icons, and Slate's icons in `slate/mods/slate/` (except `spinner.svg` and `panel-right.svg`, drawn for it), are Lucide's (ISC licence, lucide.dev).
