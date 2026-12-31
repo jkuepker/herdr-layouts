@@ -1,0 +1,5 @@
+{
+  "layout:lcars": {
+    "cmd-alt-b": "layout.toggle:panel"
+  }
+}
