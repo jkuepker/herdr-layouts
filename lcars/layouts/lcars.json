@@ -1,6 +1,14 @@
 {
   "id": "root",
   "preview": "mods/lcars/preview.png",
+  "options": {
+    "git_drift": {
+      "kind": "switch",
+      "label": "Git ahead/behind",
+      "description": "Each space's commits ahead of and behind its upstream, as last fetched, and the shown space's branch.",
+      "default": false
+    }
+  },
   "type": "column",
   "titlebar": "none",
   "traffic_lights": [

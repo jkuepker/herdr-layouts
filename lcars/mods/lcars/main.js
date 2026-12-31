@@ -4,8 +4,9 @@
 // Right-clicks open Herdr's own menu mod, so rename, close, split and worktrees work as in its other layouts.
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, machines, run, props, setAgentOrder, window, openOverlay, closeOverlay, exec, home } from "herdr";
+import { spaces, agents, machines, run, props, setAgentOrder, window, openOverlay, closeOverlay, exec, home, layoutOptions } from "herdr";
 import * as fs from "fs/promises";
+import { GitCounts } from "./git.js";
 
 const C = {
   black: "#000000", orange: "#ff9900", peach: "#ff9966", gold: "#ffcc66", tan: "#ffcc99", lilac: "#cc99cc",
@@ -33,6 +34,21 @@ function slab(id, color, label, h, extra) {
   let el = div().id(id).w_full().h(h).flex_none().bg(color).flex().items_end().justify_end().px(10).pb(2)
     .text_color(C.black).text_size(15).font_weight(700).child(up(label));
   return extra ? extra(el) : el;
+}
+
+// Git ahead/behind, the layout's git_drift option (Settings > Look), off unless switched on
+const gitOn = () => layoutOptions().git_drift === true;
+const BRANCH = C.lilac; // the top bar's branch, apart from the gold stardate
+const DRIFT = C.blue; // ahead/behind, wherever it shows; on a slab it sits in a black capsule
+
+// a repo's drift from its upstream as last fetched: up arrow, commits to push; down arrow, commits to pull.
+// Arrows are icons because Antonio has no arrow glyphs.
+function drift(g, size) {
+  const part = (icon, n) => h_flex().flex_none().items_center().gap(1)
+    .child(svg(`mods/lcars/${icon}.svg`).size(size - 2).text_color(DRIFT)).child(String(n));
+  return h_flex().flex_none().items_center().gap(5).text_color(DRIFT).text_size(size).font_weight(700)
+    .when(g.ahead > 0, (el) => el.child(part("arrow-up", g.ahead)))
+    .when(g.behind > 0, (el) => el.child(part("arrow-down", g.behind)));
 }
 
 // Shepherdr (its web app runs on this computer; its port is in ~/.shepherdr/server.json): what waits on the human, read from
@@ -87,6 +103,8 @@ export default class Lcars extends View {
       this.poll(cx);
       cx.timer.every(POLL, (cx) => this.poll(cx));
     }
+    // ahead/behind: every space for the sidebar's slabs, the shown one for the top bar; idle while the option is off
+    if (part === "side" || part === "top") this.git = new GitCounts(cx, part === "top");
   }
 
   poll(cx) {
@@ -102,6 +120,7 @@ export default class Lcars extends View {
 
   render() {
     const part = props()?.part;
+    this.git?.show(gitOn());
     if (part === "top") return this.top();
     if (part === "side") return this.side();
     if (part === "tabs") return this.tabs();
@@ -135,9 +154,15 @@ export default class Lcars extends View {
       .child(div().w(70).h_full().bg(C.lilac))
       .child(div().flex_1().h_full().bg(C.tan))
       .child(div().w(46).h_full().bg(C.blue).rounded_tr(10).rounded_br(10));
+    // with git_drift on, the shown space's branch and drift, as a readout before the stardate
+    const g = space && this.git?.get(space.id);
+    const branch = gitOn() && space?.branch && h_flex().flex_none().items_center().gap(6)
+      .text_color(BRANCH).text_size(13).font_weight(700).child(up(space.branch))
+      .when(!!g, (el) => el.child(drift(g, 13)));
     // the concave inner corner: black with a rounded top-left corner, over the elbow's orange
     const title = div().w_full().flex_1().bg(C.orange).child(
       h_flex().size_full().bg(C.black).rounded_tl(26).items_center().justify_end().gap(14).pr(4)
+        .when(!!branch, (el) => el.child(branch))
         .child(div().text_color(C.gold).text_size(13).font_weight(700).child(`STARDATE ${stardate(this.now)}`))
         .child(div().text_color(C.orange).text_size(30).font_weight(700).child(up(space?.name ?? "HERDR"))));
     return h_flex().id("top").size_full().bg(C.black).on_mouse_down("right", onRight(globalMenu))
@@ -157,7 +182,9 @@ export default class Lcars extends View {
         .when(s.status === "blocked" && !s.active, (el) => el.loop("opacity", { from: 0.55, to: 1, period: 900 }))
         .on_click(() => run("space.select", { id: s.id }))
         .on_mouse_down("right", onRight(() => menu("space", { id: s.id })))
-        .child(div().text_size(12).child(`${two(s.index)}${s.machine ? "-" + up(s.machine) : ""}`))
+        .child(h_flex().flex_none().items_center().gap(8)
+          .child(div().text_size(12).child(`${two(s.index)}${s.machine ? "-" + up(s.machine) : ""}`))
+          .when(!!this.git?.get(s.id), (el) => el.child(drift(this.git.get(s.id), 11).h(16).px(6).rounded(8).bg(C.black))))
         .child(div().text_size(15).truncate().child(up(s.name)));
     };
     const member = (a) => h_flex().id(`agent-${a.address}`).w_full().h(40).flex_none().gap(6).items_center()

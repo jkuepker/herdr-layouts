@@ -84,19 +84,29 @@ When [Shepherdr](https://github.com/eliasstravik/shepherdr) runs on this compute
 - **Click:** the label slab, a count block, a row, `+ nn MORE` and the `SHEPHERDR` count open Shepherdr's address in the default browser (`open` on macOS, `xdg-open` elsewhere).
 - **Offline:** when Shepherdr doesn't answer, the sidebar shows one quiet grey `SHEPHERDR OFFLINE` slab and the status arm shows nothing. Nothing is drawn before the first answer, and an error never shows.
 
+## Git ahead/behind (optional)
+
+Off by default. Switch on **Git ahead/behind** in Settings > Look (the layout's `git_drift` option) to see how far each space's repo is from its upstream.
+
+- **Space slabs:** after the index, a black capsule (16px tall, 8px radius) with arrows and counts in 11px light blue (`#99ccff`): `↑1` for commits to push, `↓2` for commits to pull. Nothing shows when the repo is level, has no upstream, or isn't a repo.
+- **Top bar:** before the stardate, the shown space's branch in 13px lilac (`#cc99cc`), then its arrows and counts in light blue.
+- **Counting:** as Herdr's own sidebar counts it, `git rev-list --left-right --count HEAD...@{upstream}` in the space's first terminal's folder, on the space's machine. It never fetches, so `↓` shows once something has fetched.
+- **When:** at once for a new space or folder, when a command or an agent's turn ends, within a couple of seconds of a change under a local repo's git folder (a fetch, commit or checkout), and at least once a minute. It pauses while the window is hidden.
+- **Off:** no git runs and no folder is watched.
+
 ## Built from
 
-- **`layouts/lcars.json`:** a root `column` with `"titlebar": "none"`, `"traffic_lights": [226, 34]` (in the black under the top arm), `"theme": "graphite"`, a `colors` block that sets every theme colour and `ansi0`–`ansi15` (so no `themes/` file is needed), `"ui_font": "Antonio"` and `"preview": "mods/lcars/preview.png"`. Its children:
+- **`layouts/lcars.json`:** a root `column` with `"titlebar": "none"`, `"traffic_lights": [226, 34]` (in the black under the top arm), `"theme": "graphite"`, a `colors` block that sets every theme colour and `ansi0`–`ansi15` (so no `themes/` file is needed), `"ui_font": "Antonio"`, `"preview": "mods/lcars/preview.png"` and an `options` block with one switch, `git_drift` (default `false`). Its children:
   - `top`: a block, `{ "px": 64 }`, `window_drag`.
   - `body`: a row with `resizable: false`, holding:
     - `sidebar`: a block, `{ "px": 210 }`.
     - `work`: a column with padding `[8, 12]` and gap 8. It holds `tabs`, a block of `{ "px": 30 }`, and `main`, a block with `"tab": "active"` and the pane frame (gap 8, radius 10, border `#666688` 2px, focus `#ff9900` 2px, `lone: true`).
   - `bottom`: a block, `{ "px": 44 }`.
-- **One mod, `mods/lcars`** (`{ "place": "none" }`), used by all four blocks. `props().part` picks what it draws: `"top"`, `"side"`, `"tabs"` or `"bottom"`. Its code is one `View` class with a renderer per part. It uses `gpui-kit` `div` and `gpui-base` `h_flex` / `v_flex`.
+- **One mod, `mods/lcars`** (`{ "place": "none" }`), used by all four blocks. `props().part` picks what it draws: `"top"`, `"side"`, `"tabs"` or `"bottom"`. Its code is one `View` class with a renderer per part. It uses `gpui-kit` `div` and `gpui-base` `h_flex` / `v_flex`. `git.js` does the git option's counting, for the sidebar (every space) and the top bar (the shown one).
 - **The machine picker** is the same mod opened as a popup (`openOverlay {mod: "lcars", kind: "popup", frame: "none", props: {part: "machines"}}`), sized 230px wide and 60 + 44 per machine tall. It closes itself with `closeOverlay(props().overlay)` before running `space.new`.
-- **`herdr` functions:** `spaces()`, `agents()`, `machines()`, `window()` (only its `platform`), `props()`, `run()`, `setAgentOrder()`, `openOverlay()` and `closeOverlay()`. It runs no programs and makes no network or file reads.
+- **`herdr` functions:** `spaces()`, `agents()`, `machines()`, `window()` (its `platform`), `props()`, `run()`, `setAgentOrder()`, `openOverlay()` and `closeOverlay()`; `home()` and `exec()` for Shepherdr; and for the git option `panes()`, `layoutOptions()`, `exec()`, `watchFolder()`, `checking()` and `window().visible`. The Shepherdr blocks read `~/.shepherdr/server.json`, fetch its snapshot from 127.0.0.1 and run `open` or `xdg-open` on a click; the git option runs `git`. Nothing else runs programs or reaches the network.
 - **Shipped mods:** `menu` (right-click menus, opened with `props {tab: "space" | "tab" | "pane" | "global", target}`) and `new-menu` (the `+` popup). It replaces the tab bar, the sidebar and the status bar.
-- **Art:** none. Every shape is a coloured `div` with per-corner radii (`rounded_tl`, `rounded_bl`, `rounded_tr`, `rounded_br`, `rounded_l`).
+- **Art:** none besides three Lucide icons (`gear.svg`, `arrow-up.svg`, `arrow-down.svg`). Every shape is a coloured `div` with per-corner radii (`rounded_tl`, `rounded_bl`, `rounded_tr`, `rounded_br`, `rounded_l`).
 
 ## Watch out
 
@@ -110,6 +120,9 @@ When [Shepherdr](https://github.com/eliasstravik/shepherdr) runs on this compute
 - **Menus are Herdr's, not LCARS-styled.** They keep the app's own look, so rename, close, split and worktrees behave exactly as in Herdr's layouts.
 - **A hidden window doesn't redraw.** `herdr-app shot` returns the last frame drawn, so bring the window forward before taking a screenshot.
 - **The stardate is invented:** the year minus 1920, then the fraction of the year so far.
+- **Antonio has no arrows.** Its latin subset lacks `↑` and `↓`, so the git option draws Lucide's `arrow-up` and `arrow-down`, with stroke 3 to match the bold labels.
+- **Arrows on a blue slab would vanish,** so on slabs they sit in a black capsule.
+- **A mod in a linked folder doesn't hot-reload.** If `mods/lcars` is a symlink (a dotfiles repo, say), switch layouts away and back to load an edit.
 
 ## Done when
 
@@ -120,3 +133,4 @@ When [Shepherdr](https://github.com/eliasstravik/shepherdr) runs on this compute
 5. `+` after the tabs opens Herdr's new menu. Picking Terminal adds a pill.
 6. `+ NEW SPACE` opens the machine picker when machines are added. Picking `THIS COMPUTER` adds a space slab and shows it.
 7. `MENU` opens the global menu and the gear opens the settings. Right-clicking a space, tab or crew row opens its menu.
+8. With **Git ahead/behind** off, no slab or top bar shows a branch or arrows. Switched on, a space whose repo is 1 commit ahead of its upstream and 2 behind shows `↑1 ↓2` on its slab and, when shown, its branch and `↑1 ↓2` before the stardate. A fetch that brings one more commit makes it `↓3` within a few seconds.
