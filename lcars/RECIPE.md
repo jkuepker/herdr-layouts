@@ -84,18 +84,33 @@ When [Shepherdr](https://github.com/eliasstravik/shepherdr) runs on this compute
 - **Click:** the label slab, a count block, a row, `+ nn MORE` and the `SHEPHERDR` count open Shepherdr's address in the default browser (`open` on macOS, `xdg-open` elsewhere).
 - **Offline:** when Shepherdr doesn't answer, the sidebar shows one quiet grey `SHEPHERDR OFFLINE` slab and the status arm shows nothing. Nothing is drawn before the first answer, and an error never shows.
 
+## Power Tools panel (optional)
+
+Off by default, and it needs [Herdr Power Tools](https://github.com/stefanoginella/herdr-powertools) installed. Switch on **Power Tools panel** in Settings > Look (the layout's `powertools_panel` option) to get Power Tools' right-hand panel inside the frame.
+
+- **Panel:** a 368px column right of the terminals, 8px from them, black with the pane frame's 2px `#666688` border and 10px radius. Drag its edge to resize it (280 to 900px). It starts closed.
+- **Views:** Herdr's built-in tab strip, 30px, across its top switches between Files (`file-explorer`), Git (`git-panel`), Search (`project-search`), Issues (`issues`) and Databases (`database-explorer`). They draw in the layout's palette and Antonio.
+- **Keys:** `cmd-alt-b` opens and closes it (`layout.toggle:panel`, from `keys.json`, only while LCARS shows). Power Tools' own `cmd-shift-f` opens it on Search, and F4 and shift-F4 step through the results.
+- **Off:** the panel stays closed, `cmd-alt-b` is refused with a note that a layout option sets it, and Power Tools' search keys don't load.
+- **Without Power Tools:** nothing loads and nothing reports an error, even with the option on.
+
 ## Built from
 
-- **`layouts/lcars.json`:** a root `column` with `"titlebar": "none"`, `"traffic_lights": [226, 34]` (in the black under the top arm), `"theme": "graphite"`, a `colors` block that sets every theme colour and `ansi0`–`ansi15` (so no `themes/` file is needed), `"ui_font": "Antonio"` and `"preview": "mods/lcars/preview.png"`. Its children:
+- **`layouts/lcars.json`:** a root `column` with `"titlebar": "none"`, `"traffic_lights": [226, 34]` (in the black under the top arm), `"theme": "graphite"`, a `colors` block that sets every theme colour and `ansi0`–`ansi15` (so no `themes/` file is needed), `"ui_font": "Antonio"`, `"preview": "mods/lcars/preview.png"` and an `options` block with one switch, `powertools_panel` (default `false`). Its `set` shows `search-keys` when on and hides `panel` when off. Its children:
   - `top`: a block, `{ "px": 64 }`, `window_drag`.
   - `body`: a row with `resizable: false`, holding:
     - `sidebar`: a block, `{ "px": 210 }`.
-    - `work`: a column with padding `[8, 12]` and gap 8. It holds `tabs`, a block of `{ "px": 30 }`, and `main`, a block with `"tab": "active"` and the pane frame (gap 8, radius 10, border `#666688` 2px, focus `#ff9900` 2px, `lone: true`).
+    - `work`: a column with padding `[8, 12]` and gap 8. It holds `tabs`, a block of `{ "px": 30 }`, and `work-body`, a row with gap 8 of:
+      - `main`: a block with `"tab": "active"` and the pane frame (gap 8, radius 10, border `#666688` 2px, focus `#ff9900` 2px, `lone: true`).
+      - `panel`: a hidden column, `{ "px": 368 }`, min 280, max 900, background `#000000`, border `#666688` 2px, radius 10. It holds `panel-body`, a `stack` with `"active": "files"` and `"header": { "content": "tabs", "height": 30 }`, of five blocks, each with a `title` for its tab: `files` (`file-explorer`), `changes` (`git-panel`), `search` (`project-search`, props `{ "back": { "stack": "panel-body", "child": "files" } }`), `issues` (`issues`) and `database` (`database-explorer`).
   - `bottom`: a block, `{ "px": 44 }`.
+  - `search-keys`: a hidden block, `{ "px": 0 }`, with `project-search` and props `{ "keys": true, "show": { "stack": "panel-body", "child": "search", "panel": "panel" } }`, so Power Tools' search keys work here.
+- **`keys.json`:** `{ "layout:lcars": { "cmd-alt-b": "layout.toggle:panel" } }`.
 - **One mod, `mods/lcars`** (`{ "place": "none" }`), used by all four blocks. `props().part` picks what it draws: `"top"`, `"side"`, `"tabs"` or `"bottom"`. Its code is one `View` class with a renderer per part. It uses `gpui-kit` `div` and `gpui-base` `h_flex` / `v_flex`.
 - **The machine picker** is the same mod opened as a popup (`openOverlay {mod: "lcars", kind: "popup", frame: "none", props: {part: "machines"}}`), sized 230px wide and 60 + 44 per machine tall. It closes itself with `closeOverlay(props().overlay)` before running `space.new`.
 - **`herdr` functions:** `spaces()`, `agents()`, `machines()`, `window()` (only its `platform`), `props()`, `run()`, `setAgentOrder()`, `openOverlay()` and `closeOverlay()`. It runs no programs and makes no network or file reads.
 - **Shipped mods:** `menu` (right-click menus, opened with `props {tab: "space" | "tab" | "pane" | "global", target}`) and `new-menu` (the `+` popup). It replaces the tab bar, the sidebar and the status bar.
+- **Power Tools mods (optional):** `file-explorer`, `git-panel`, `project-search`, `issues` and `database-explorer`, from Herdr Power Tools, not this folder.
 - **Art:** none. Every shape is a coloured `div` with per-corner radii (`rounded_tl`, `rounded_bl`, `rounded_tr`, `rounded_br`, `rounded_l`).
 
 ## Watch out
@@ -110,6 +125,9 @@ When [Shepherdr](https://github.com/eliasstravik/shepherdr) runs on this compute
 - **Menus are Herdr's, not LCARS-styled.** They keep the app's own look, so rename, close, split and worktrees behave exactly as in Herdr's layouts.
 - **A hidden window doesn't redraw.** `herdr-app shot` returns the last frame drawn, so bring the window forward before taking a screenshot.
 - **The stardate is invented:** the year minus 1920, then the fraction of the year so far.
+- **A stack's built-in tabs are an object.** `"header": "tabs"` is refused (`expected struct Header`), so write `{ "content": "tabs", "height": 30 }`. Without a `title` on each child, the tabs read 1, 2, 3.
+- **A shown block whose mod is missing reports an error on every load,** even at 0px. A hidden one doesn't, and neither does one only an option shows. So `search-keys` is hidden, and the option shows it.
+- **Power Tools' tab-bar keys do nothing here.** `ctrl-cmd-g`, `ctrl-cmd-d` and `cmd-shift-e` go to its `tabs-names` mod, which LCARS replaces, and `layout.select` alone doesn't open a closed panel. Use `cmd-alt-b` and the tabs.
 
 ## Done when
 
@@ -120,3 +138,4 @@ When [Shepherdr](https://github.com/eliasstravik/shepherdr) runs on this compute
 5. `+` after the tabs opens Herdr's new menu. Picking Terminal adds a pill.
 6. `+ NEW SPACE` opens the machine picker when machines are added. Picking `THIS COMPUTER` adds a space slab and shows it.
 7. `MENU` opens the global menu and the gear opens the settings. Right-clicking a space, tab or crew row opens its menu.
+8. With **Power Tools panel** off, `cmd-alt-b` is refused and `herdr-app status` lists no errors, with or without Power Tools installed. With it on and Power Tools installed, `cmd-alt-b` opens and closes the panel, its tabs switch views, and `cmd-shift-f` opens Search with the cursor in the field.

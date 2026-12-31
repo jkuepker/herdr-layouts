@@ -1,6 +1,26 @@
 {
   "id": "root",
   "preview": "mods/lcars/preview.png",
+  "options": {
+    "powertools_panel": {
+      "kind": "switch",
+      "label": "Power Tools panel",
+      "description": "A panel beside the terminals with Herdr Power Tools' files, git, search, issues and databases views (cmd-alt-b). Needs Herdr Power Tools.",
+      "default": false,
+      "set": {
+        "on": {
+          "search-keys": {
+            "hidden": false
+          }
+        },
+        "off": {
+          "panel": {
+            "hidden": true
+          }
+        }
+      }
+    }
+  },
   "type": "column",
   "titlebar": "none",
   "traffic_lights": [
@@ -108,25 +128,107 @@
               }
             },
             {
-              "id": "main",
-              "type": "block",
-              "content": {
-                "tab": "active",
-                "pane": {
-                  "gap": 8,
-                  "radius": 10,
+              "id": "work-body",
+              "type": "row",
+              "gap": 8,
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "gap": 8,
+                      "radius": 10,
+                      "background": "#000000",
+                      "border": {
+                        "width": 2,
+                        "color": "#666688"
+                      },
+                      "focus": {
+                        "width": 2,
+                        "color": "#ff9900"
+                      },
+                      "lone": true
+                    }
+                  }
+                },
+                {
+                  "id": "panel",
+                  "type": "column",
+                  "hidden": true,
+                  "size": {
+                    "px": 368
+                  },
+                  "min": 280,
+                  "max": 900,
                   "background": "#000000",
                   "border": {
                     "width": 2,
                     "color": "#666688"
                   },
-                  "focus": {
-                    "width": 2,
-                    "color": "#ff9900"
-                  },
-                  "lone": true
+                  "radius": 10,
+                  "children": [
+                    {
+                      "id": "panel-body",
+                      "type": "stack",
+                      "active": "files",
+                      "header": {
+                        "content": "tabs",
+                        "height": 30
+                      },
+                      "children": [
+                        {
+                          "id": "files",
+                          "type": "block",
+                          "title": "Files",
+                          "content": {
+                            "mod": "file-explorer"
+                          }
+                        },
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "title": "Git",
+                          "content": {
+                            "mod": "git-panel"
+                          }
+                        },
+                        {
+                          "id": "search",
+                          "type": "block",
+                          "title": "Search",
+                          "content": {
+                            "mod": "project-search",
+                            "props": {
+                              "back": {
+                                "stack": "panel-body",
+                                "child": "files"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "id": "issues",
+                          "type": "block",
+                          "title": "Issues",
+                          "content": {
+                            "mod": "issues"
+                          }
+                        },
+                        {
+                          "id": "database",
+                          "type": "block",
+                          "title": "Databases",
+                          "content": {
+                            "mod": "database-explorer"
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
-              }
+              ]
             }
           ]
         }
@@ -142,6 +244,25 @@
         "mod": "lcars",
         "props": {
           "part": "bottom"
+        }
+      }
+    },
+    {
+      "id": "search-keys",
+      "type": "block",
+      "size": {
+        "px": 0
+      },
+      "hidden": true,
+      "content": {
+        "mod": "project-search",
+        "props": {
+          "keys": true,
+          "show": {
+            "stack": "panel-body",
+            "child": "search",
+            "panel": "panel"
+          }
         }
       }
     }
